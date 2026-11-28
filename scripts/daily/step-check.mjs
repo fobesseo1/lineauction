@@ -10,7 +10,12 @@ const firstLine=s=>s.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).at(-1)?.sli
 export function stepProblem(s){
  const out=text(s.result);
  if(s.timedOut)return '시간 초과';
- if(s.code!==0)return /LARGE_DELETE_BLOCKED/.test(out)?`안전장치에 걸려 멈춤 (${firstLine(out)})`:firstLine(out)||`종료 코드 ${s.code}`;
+ if(s.code!==0){
+  if(/LARGE_DELETE_BLOCKED/.test(out))return `안전장치에 걸려 멈춤 (${firstLine(out)})`;
+  // court-pipeline prints a JSON report whose last line is a bare '}' (11-28); say what went wrong instead.
+  if(/MOLIT[^"]*(rejected|paused)/.test(out))return `국토부 실거래 API 오류로 일부 비교 못 함 (종료 코드 ${s.code})`;
+  const last=firstLine(out);return /[\p{L}\p{N}]/u.test(last)?last:`종료 코드 ${s.code}`;
+ }
  const stopped=out.match(/\(stopped: ([^)]*)\)/);if(stopped)return `성공으로 끝났지만 중간에 멈춤: ${stopped[1]}`;
  if(/^DONE loaded 0 region-months/.test(out))return '국토부 실거래를 하나도 받지 못함';
  return null;
