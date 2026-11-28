@@ -33,15 +33,17 @@ async function tradesFor(region){
  return {rows:parts.flatMap(p=>p.rows),months:parts.flatMap(p=>p.months),observedAt:parts.map(p=>p.observedAt).sort()[0]};
 }
 async function tradesForOne(region){
- await assertMolitAllowed(`${root}/molit-access-paused.json`);
  if(regionErrors.has(region))throw regionErrors.get(region);
  if(cache.has(region))return cache.get(region);
  const result={rows:[],months:[],observedAt:new Date().toISOString()};
  // Late filings land in the latest months: refresh this and last month daily, reuse older months for 7 days.
  const months=recentMonths(new Date(),monthCount);
  for(const month of months){
-  const saved=await cachedMolitMonth(root,region,month,{ttlMs:months.indexOf(month)<2?86400000:7*86400000});
+  // While MOLIT refuses (API_04, 2026-11-28) the saved months still match: the pause blocks only new requests,
+  // and MOLIT_RECENT_TTL_HOURS lets a rerun reuse the last two months a little past one day.
+  const saved=await cachedMolitMonth(root,region,month,{ttlMs:months.indexOf(month)<2?Number(process.env.MOLIT_RECENT_TTL_HOURS??24)*3600000:7*86400000});
   if(saved){result.rows.push(...saved.rows);result.months.push({month,total:saved.total,received:saved.received,cached:true});if(saved.observedAt<result.observedAt)result.observedAt=saved.observedAt;continue;}
+  await assertMolitAllowed(`${root}/molit-access-paused.json`);
   let total=null,received=0;
   for(let page=1;page<=100;page++){
    const url=new URL('https://apis.data.go.kr/1613000/RTMSDataSvcAptTrade/getRTMSDataSvcAptTrade');
@@ -113,7 +115,13 @@ try{
  }
  if(stageOnly){report.finishedAt=new Date().toISOString();report.status=report.errors.length?'partial':'staged';report.database='deferred-until-photo-complete';report.regions=[...cache.keys()];report.regionMonths=[...cache.values()].reduce((n,s)=>n+s.months.length,0);await writeFile(`${root}/molit-staged.json`,JSON.stringify({report,comparisons,transactions:[...new Map(matchedTransactions.map(t=>[t.source_transaction_id,t])).values()]},null,2));await writeFile(`${root}/molit-staged-progress.json`,JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));}
  else {
- for(const [table,rows] of [['court_observations',observations],['property_lifecycle',lifecycles],['property_comparisons',comparisons]]){
+ // A MOLIT outage must not wipe a property's earlier comparison (11-28: 1,948 matched → 0): an 'unavailable'
+ // snapshot is written only for properties that have no comparison yet.
+ const down=comparisons.filter(c=>c.status==='unavailable').map(c=>c.property_id),kept=new Set();
+ for(const ids of chunks(down))for(const r of check(await db.from('property_comparisons').select('property_id').in('property_id',ids)))kept.add(r.property_id);
+ report.comparisonsKept=kept.size;
+ const writeComparisons=comparisons.filter(c=>!(c.status==='unavailable'&&kept.has(c.property_id)));
+ for(const [table,rows] of [['court_observations',observations],['property_lifecycle',lifecycles],['property_comparisons',writeComparisons]]){
   for(const batch of chunks(rows)){try{check(await db.from(table).upsert(batch));}catch(error){report.errors.push({stage:table,message:error.message});}}
  }
  for(const batch of chunks([...new Map(matchedTransactions.map(t=>[t.source_transaction_id,t])).values()]))check(await db.from('transactions').upsert(batch,{onConflict:'source,source_transaction_id'}));
