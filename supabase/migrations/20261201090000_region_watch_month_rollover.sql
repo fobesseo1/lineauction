@@ -1,0 +1,140 @@
+-- 2026-12-01 지역 감시: 달이 바뀐 날 매매·전월세 "1% 넘게 줄어듦" 거짓 경보를 없앤다.
+--
+-- 왜: publish.mjs는 매매 36개월, 전월세 12개월을 매달 1일 기준으로 남긴다. 12-01에 2023-12 매매가 창에서 빠져
+-- 15개 시도가 1.2~2.5% 줄었고(서울만 0.79%), 단지·실거래 매일 작업이 통째로 "실패"로 찍혔다. 수집은 정상이었다
+-- (국토부 2,560 지역·월, 창고 5,003,076건).
+--
+-- 어떻게: 매일 trades_next, rents_next(다음 달 1일에도 창에 남을 건수)를 함께 적는다. 어제와 달이 다르면
+-- 어제의 *_next와 오늘 건수를 비교한다. *_next가 없는 첫 달 바뀜(오늘)은 그 비교를 건너뛴다.
+-- 다른 규칙은 그대로. 되돌리기: 20261125160000_region_watch_fill_not_change.sql의 함수 본문을 다시 실행.
+
+create or replace function app.region_watch()
+ returns jsonb
+ language plpgsql
+ security definer
+ set search_path to ''
+ set statement_timeout to '120s'
+as $function$
+declare
+  v_day date := (now() at time zone 'Asia/Seoul')::date;
+  v_prev date;
+  v_alerts jsonb := '[]'::jsonb;
+  r record;
+  v_p jsonb;
+  v_c jsonb;
+  -- publish.mjs keeps 36 months of 매매 and 12 months of 전월세, from the 1st of the month. *_next counts what
+  -- will still be in the window after the next month starts, so the 1st of a month compares like with like.
+  v_tnext date := (date_trunc('month', v_day) + interval '1 month' - interval '35 months')::date;
+  v_rnext date := (date_trunc('month', v_day) + interval '1 month' - interval '11 months')::date;
+  v_rolled boolean;
+  v_tbase numeric;
+  v_rbase numeric;
+begin
+  create temp table _fp on commit drop as
+  select c.kapt_code, c.sido,
+         md5(concat_ws('|', c.name, c.sido, c.sigungu, c.dong, c.households, c.section, c.sale_type, c.approved_on,
+                       round(c.latitude::numeric, 6), round(c.longitude::numeric, 6),
+                       c.nearest_station_name, c.elementary_school, c.bjd_code, c.pnu)) as fp,
+         md5(concat_ws('|', c.name, c.sido, c.sigungu, c.dong, c.households, c.section, c.sale_type, c.approved_on,
+                       round(c.latitude::numeric, 6), round(c.longitude::numeric, 6), c.bjd_code, c.pnu)) as core_fp,
+         c.elementary_school, c.nearest_station_name
+  from public.complexes c where c.kapt_code is not null;
+
+  -- 학교·역: 있던 값이 달라지거나 없어지면 바뀜, 빈 칸이 채워지면 채움.
+  create temp table _fpdiff on commit drop as
+  with j as (
+    select coalesce(n.sido, o.sido) as sido, o.kapt_code as o_code, n.kapt_code as n_code,
+           case when o.kapt_code is null or n.kapt_code is null then null
+                when o.core_fp is null then o.fp <> n.fp
+                else o.core_fp <> n.core_fp
+                  or (o.elementary_school is not null and o.elementary_school is distinct from n.elementary_school)
+                  or (o.nearest_station_name is not null and o.nearest_station_name is distinct from n.nearest_station_name)
+           end as changed,
+           o.kapt_code is not null and n.kapt_code is not null and o.core_fp is not null and o.fp <> n.fp as differs
+    from _fp n full join app.complex_fingerprints o on o.kapt_code = n.kapt_code
+  )
+  select sido,
+         count(*) filter (where changed) as changed,
+         count(*) filter (where differs and not changed) as filled,
+         count(*) filter (where n_code is null) as removed,
+         count(*) filter (where o_code is null) as added
+  from j group by sido;
+
+  for r in
+    with s as (select distinct sido from public.complexes union select distinct sido from public.market_places)
+    select s.sido,
+      (select count(*) from public.complexes x where x.sido = s.sido) as complexes,
+      (select count(*) from public.market_places x where x.sido = s.sido) as places,
+      (select count(*) from public.market_area_stats x where x.sido = s.sido) as area_stats,
+      (select count(*) from public.market_presale_trades x where x.sido = s.sido) as presale,
+      (select count(*) from app.recommend_base_all x where x.sido = s.sido) as recommend_rows,
+      coalesce((select changed from _fpdiff d where d.sido = s.sido), 0) as fp_changed,
+      coalesce((select filled from _fpdiff d where d.sido = s.sido), 0) as fp_filled,
+      coalesce((select removed from _fpdiff d where d.sido = s.sido), 0) as fp_removed,
+      coalesce((select added from _fpdiff d where d.sido = s.sido), 0) as fp_added
+    from s where s.sido is not null
+  loop
+    insert into app.region_daily (day, sido, metrics) values (v_day, r.sido, jsonb_build_object(
+      'complexes', r.complexes, 'places', r.places, 'area_stats', r.area_stats, 'presale', r.presale,
+      'recommend_rows', r.recommend_rows, 'fp_changed', r.fp_changed, 'fp_filled', r.fp_filled,
+      'fp_removed', r.fp_removed, 'fp_added', r.fp_added))
+    on conflict (day, sido) do update set metrics = excluded.metrics, created_at = now();
+  end loop;
+
+  for r in select p.sido, count(*) as n, count(*) filter (where t.deal_date >= v_tnext) as nx from public.market_trades t join public.market_places p on p.id = t.place_id group by p.sido loop
+    update app.region_daily set metrics = metrics || jsonb_build_object('trades', r.n, 'trades_next', r.nx) where day = v_day and sido = r.sido;
+  end loop;
+  for r in select p.sido, count(*) as n, count(*) filter (where t.deal_date >= v_rnext) as nx from public.market_rents t join public.market_places p on p.id = t.place_id group by p.sido loop
+    update app.region_daily set metrics = metrics || jsonb_build_object('rents', r.n, 'rents_next', r.nx) where day = v_day and sido = r.sido;
+  end loop;
+
+  insert into app.region_daily (day, sido, metrics) values (v_day, '*', jsonb_build_object(
+    'stations', (select count(*) from public.rail_stations),
+    'elementary_zones', (select count(*) from public.elementary_zones),
+    'elementary_schools', (select count(*) from public.elementary_schools),
+    'commutes', (select count(*) from public.complex_commutes)))
+  on conflict (day, sido) do update set metrics = excluded.metrics, created_at = now();
+
+  delete from app.complex_fingerprints o where not exists (select 1 from _fp n where n.kapt_code = o.kapt_code);
+  insert into app.complex_fingerprints (kapt_code, sido, fp, core_fp, elementary_school, nearest_station_name, seen_on)
+  select kapt_code, sido, fp, core_fp, elementary_school, nearest_station_name, v_day from _fp
+  on conflict (kapt_code) do update set sido = excluded.sido, fp = excluded.fp, core_fp = excluded.core_fp,
+    elementary_school = excluded.elementary_school, nearest_station_name = excluded.nearest_station_name, seen_on = excluded.seen_on;
+
+  select max(day) into v_prev from app.region_daily where day < v_day;
+  if v_prev is not null then
+    v_rolled := date_trunc('month', v_prev) <> date_trunc('month', v_day);
+    for r in select t.sido, t.metrics as cur, y.metrics as prev
+             from app.region_daily t left join app.region_daily y on y.day = v_prev and y.sido = t.sido
+             where t.day = v_day loop
+      v_c := r.cur; v_p := coalesce(r.prev, '{}'::jsonb);
+      if r.sido = '*' then
+        if (v_c->>'stations')::numeric < (v_p->>'stations')::numeric * 0.99 then v_alerts := v_alerts || jsonb_build_object('sido', '*', 'what', '역', 'from', v_p->'stations', 'to', v_c->'stations'); end if;
+        if (v_c->>'elementary_zones')::numeric < (v_p->>'elementary_zones')::numeric * 0.99 then v_alerts := v_alerts || jsonb_build_object('sido', '*', 'what', '초등 학구', 'from', v_p->'elementary_zones', 'to', v_c->'elementary_zones'); end if;
+        if (v_c->>'elementary_schools')::numeric < (v_p->>'elementary_schools')::numeric * 0.99 then v_alerts := v_alerts || jsonb_build_object('sido', '*', 'what', '초등학교', 'from', v_p->'elementary_schools', 'to', v_c->'elementary_schools'); end if;
+        continue;
+      end if;
+      if r.prev is null then continue; end if;
+      if (v_c->>'complexes')::numeric < (v_p->>'complexes')::numeric then v_alerts := v_alerts || jsonb_build_object('sido', r.sido, 'what', '단지 수 줄어듦', 'from', v_p->'complexes', 'to', v_c->'complexes'); end if;
+      if (v_c->>'fp_removed')::numeric > 0 then v_alerts := v_alerts || jsonb_build_object('sido', r.sido, 'what', '단지 사라짐', 'to', v_c->'fp_removed'); end if;
+      if (v_c->>'fp_changed')::numeric >= 20 and (v_c->>'fp_changed')::numeric > (v_p->>'complexes')::numeric * 0.01 then v_alerts := v_alerts || jsonb_build_object('sido', r.sido, 'what', '기존 단지 내용 바뀜(이름·주소·좌표·있던 학교·역 등)', 'to', v_c->'fp_changed', 'of', v_p->'complexes'); end if;
+      if (v_c->>'places')::numeric < (v_p->>'places')::numeric then v_alerts := v_alerts || jsonb_build_object('sido', r.sido, 'what', '실거래 장소 줄어듦', 'from', v_p->'places', 'to', v_c->'places'); end if;
+      -- A new month drops the oldest month from both windows: compare with what yesterday had inside today's
+      -- window (*_next). Before *_next was recorded (the 2026-12-01 rollover) the check is skipped that day.
+      v_tbase := case when not v_rolled then coalesce((v_p->>'trades')::numeric, 0) else (v_p->>'trades_next')::numeric end;
+      v_rbase := case when not v_rolled then coalesce((v_p->>'rents')::numeric, 0) else (v_p->>'rents_next')::numeric end;
+      if v_tbase is not null and coalesce((v_c->>'trades')::numeric, 0) < v_tbase * 0.99 then v_alerts := v_alerts || jsonb_build_object('sido', r.sido, 'what', case when v_rolled then '매매 1% 넘게 줄어듦(달 바뀜 감안)' else '매매 1% 넘게 줄어듦' end, 'from', v_tbase, 'to', v_c->'trades'); end if;
+      if v_rbase is not null and coalesce((v_c->>'rents')::numeric, 0) < v_rbase * 0.99 then v_alerts := v_alerts || jsonb_build_object('sido', r.sido, 'what', case when v_rolled then '전월세 1% 넘게 줄어듦(달 바뀜 감안)' else '전월세 1% 넘게 줄어듦' end, 'from', v_rbase, 'to', v_c->'rents'); end if;
+      if (v_c->>'recommend_rows')::numeric < (v_p->>'recommend_rows')::numeric * 0.97 then v_alerts := v_alerts || jsonb_build_object('sido', r.sido, 'what', '추천 바탕 3% 넘게 줄어듦', 'from', v_p->'recommend_rows', 'to', v_c->'recommend_rows'); end if;
+    end loop;
+    for r in select y.sido from app.region_daily y where y.day = v_prev and y.sido <> '*'
+             and not exists (select 1 from app.region_daily t where t.day = v_day and t.sido = y.sido) loop
+      v_alerts := v_alerts || jsonb_build_object('sido', r.sido, 'what', '시도 자료가 통째로 사라짐');
+    end loop;
+  end if;
+
+  delete from app.region_daily where day < v_day - 400;
+  return jsonb_build_object('day', v_day, 'prev', v_prev, 'alerts', v_alerts,
+    'today', (select jsonb_object_agg(sido, metrics) from app.region_daily where day = v_day));
+end;
+$function$;
