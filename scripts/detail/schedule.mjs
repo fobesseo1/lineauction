@@ -1,9 +1,9 @@
 // Runs whichever complex-detail collectors are due today (KST), once a day.
-//  - 07:00–07:30 start: stops by 07:30, the earliest the market job may start, so what it gets reaches that job's
+//  - 04:30–05:00 start: stops by 05:00, the earliest the market job may start, so what it gets reaches that job's
 //    complex-briefs step the same morning and the job's bundle download never lands on files a collector is writing.
 //  - Later start (PC turned on late; the task also fires at logon): waits for today's market job, then runs with the
 //    whole day's budget. What it gets reaches complex-briefs the next morning.
-//  - Second start the same day, even after a run cut short at 07:30: stops at once. The caches let the next day continue.
+//  - Second start the same day, even after a run cut short at 05:00: stops at once. The caches let the next day continue.
 // Quick steps come first and fees takes what is left.
 //   node scripts/detail/schedule.mjs [--dry-run] [--any-time]
 // DETAIL_FAKE_STEPS (ms per step) and DETAIL_POLL_MS are for trying the waiting and the once-a-day rule without collecting.
@@ -53,7 +53,7 @@ if(plan==='late'){
 if(!dry&&!anyTime)await writeFile(markerPath,JSON.stringify({day,plan,startedAt:new Date(Date.now()).toISOString()}));
 
 // Late runs stop before midnight, so one run stays within one day's budget and clear of any night run.
-const until=plan==='late'?'23:30':'07:30',stopAt=plan==='late'?23.5*60:plan==='morning'?DETAIL_CUTOFF:Infinity;
+const until=plan==='late'?'23:30':'05:00',stopAt=plan==='late'?23.5*60:plan==='morning'?DETAIL_CUTOFF:Infinity;
 const kst=kstNow(),date=kst.getUTCDate(),weekday=kst.getUTCDay(),month=kst.getUTCMonth()+1;
 const busRefresh=date===7&&[1,4,7,10].includes(month);
 const STEPS=[

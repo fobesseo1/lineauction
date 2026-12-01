@@ -2,10 +2,10 @@
 export const JOBS = ['onbid', 'court', 'market'];
 // Scheduled start time per job (KST). A schedule-triggered run before this time exits quietly,
 // which lets a logon trigger fire any time without starting a job early.
-// market (K-APT complexes + MOLIT trades + Supabase summaries) starts at 07:30; Onbid follows it and
+// market (K-APT complexes + MOLIT trades + Supabase summaries) starts at 05:00 (07:30 until 2026-12-01); Onbid follows it and
 // court follows Onbid as soon as each finishes, so 10:00 and 15:00 are only fallbacks. Hours may be
 // fractional (7.5 = 07:30).
-export const SCHEDULE_HOURS = { onbid: 10, court: 15, market: 7.5 };
+export const SCHEDULE_HOURS = { onbid: 10, court: 15, market: 5 };
 export const kstMinutes = (now = new Date()) => { const [h, m] = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(now).split(':').map(Number); return h * 60 + m; };
 // KST weekdays each job runs on (0 = Sunday). Court runs Monday to Saturday so Friday's postings and
 // results are picked up on Saturday; Onbid runs daily while its detail backlog is being filled.

@@ -287,11 +287,11 @@ export function areaRentalRows(kapt,supplies,areas,rental){
  return rows.sort((a,b)=>a.area_type-b.area_type);
 }
 
-// Daily schedule. From 07:00 to 07:30 it runs ahead of the market job; a later start is the day's only run and goes after that job.
-export const DETAIL_START=7*60,DETAIL_CUTOFF=7.5*60,DETAIL_LATEST=23*60;
+// Daily schedule. From 04:30 to 05:00 (07:00–07:30 until 2026-12-01) it runs ahead of the market job; a later start is the day's only run and goes after that job.
+export const DETAIL_START=4.5*60,DETAIL_CUTOFF=5*60,DETAIL_LATEST=23*60;
 export function schedulePlan({minutes,day,ranDay,lease}){
  if(ranDay===day)return 'ran-today';
- if(minutes<DETAIL_START)return 'too-early';   // the 07:00 trigger will start it; also clear of any night run
+ if(minutes<DETAIL_START)return 'too-early';   // the 04:30 trigger will start it; also clear of any night run
  if(minutes>=DETAIL_LATEST)return 'too-late';  // too little of the day left, and fees must stop before midnight
  return minutes<DETAIL_CUTOFF&&!lease?'morning':'late';
 }

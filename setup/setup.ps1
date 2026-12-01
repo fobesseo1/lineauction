@@ -45,9 +45,9 @@ try {
   if (-not $Machine) { $Machine = Read-Host '이 PC 이름 (영문, 예: home / office / laptop)' }
   if ($Machine -notmatch '^[A-Za-z0-9_-]{2,20}$') { throw 'PC 이름은 영문·숫자·-·_ 2~20자로 해 주세요.' }
   if ($OffsetMinutes -lt 0) { $OffsetMinutes = [int](Read-Host '시작 시각을 몇 분 늦출까요? (첫 PC 0, 둘째 30, 셋째 60)') }
-  # 단지·실거래 07:30 → 끝나면 온비드 → 끝나면 법원. 10:00·15:00은 앞 작업이 안 이어졌을 때의 예비 시각.
+  # 단지·실거래 05:00 → 끝나면 온비드 → 끝나면 법원. 10:00·15:00은 앞 작업이 안 이어졌을 때의 예비 시각.
   $at = { param($m) (Get-Date -Hour 0 -Minute 0 -Second 0).AddMinutes($m + $OffsetMinutes) }
-  Write-Host ("  {0}: 단지·실거래 {1:HH:mm} 시작 → 온비드 → 법원(월~토)이 이어서. 예비 시각 온비드 {2:HH:mm} · 법원 {3:HH:mm}" -f $Machine, (& $at 450), (& $at 600), (& $at 900))
+  Write-Host ("  {0}: 단지·실거래 {1:HH:mm} 시작 → 온비드 → 법원(월~토)이 이어서. 예비 시각 온비드 {2:HH:mm} · 법원 {3:HH:mm}" -f $Machine, (& $at 300), (& $at 600), (& $at 900))
 
   if ($StopAfter -ge 2) {
     $step = 2; Say '2/8 Node.js(24 이상)와 Git'
@@ -114,7 +114,7 @@ try {
     $step = 7; Say '7/8 작업 스케줄러 등록 (\LineAuction\) + 바탕화면 바로가기'
     $vbs = "$Folder\scripts\daily\run-hidden.vbs"
     $tasks = @(
-      @{ Name = 'Market Daily'; Args = "`"$vbs`" market schedule"; Trigger = { New-ScheduledTaskTrigger -Daily -At (& $at 450) } },
+      @{ Name = 'Market Daily'; Args = "`"$vbs`" market schedule"; Trigger = { New-ScheduledTaskTrigger -Daily -At (& $at 300) } },
       @{ Name = 'Onbid Daily'; Args = "`"$vbs`" onbid schedule"; Trigger = { New-ScheduledTaskTrigger -Daily -At (& $at 600) } },
       @{ Name = 'Court Daily'; Args = "`"$vbs`" court schedule"; Trigger = { New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday, Tuesday, Wednesday, Thursday, Friday, Saturday -At (& $at 900) } },
       @{ Name = 'Watch every 10min'; Args = "`"$Folder\scripts\daily\watch-hidden.vbs`""; Trigger = { New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(2) -RepetitionInterval (New-TimeSpan -Minutes 10) } }
@@ -126,6 +126,8 @@ try {
         # 켜거나 로그인할 때도 한 번: 정해진 시각 전이면 실행기가 스스로 끝납니다.
         if ($t.Name -notlike '*every*') { $triggers += New-ScheduledTaskTrigger -AtLogOn }
         $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Hours 12) -MultipleInstances IgnoreNew
+        # 단지·실거래는 05:00 새벽 시작이라 절전 중이면 깨워서 실행합니다 (2026-12-01).
+        if ($t.Name -eq 'Market Daily') { $settings.WakeToRun = $true }
         Register-ScheduledTask -TaskPath '\LineAuction\' -TaskName $t.Name -Action (New-ScheduledTaskAction -Execute 'wscript.exe' -Argument $t.Args -WorkingDirectory $Folder) -Trigger $triggers -Settings $settings -Force | Out-Null
       }
     }

@@ -111,10 +111,10 @@ describe('daily schedule',()=>{
  const plan=(minutes,o={})=>schedulePlan({minutes,day:'2026-11-07',ranDay:null,lease:null,...o});
  it('runs once a day',()=>expect(plan(800,{ranDay:'2026-11-07'})).toBe('ran-today'));
  it('forgets yesterday',()=>expect(plan(800,{ranDay:'2026-11-06'})).toBe('late'));
- it('leaves early logins to the 07:00 trigger',()=>expect(plan(419)).toBe('too-early'));
- it('runs in the window',()=>{expect(plan(420)).toBe('morning');expect(plan(449)).toBe('morning');});
- it('goes after the market job from 07:30',()=>expect(plan(450)).toBe('late'));
- it('waits inside the window too when the market job was started by hand',()=>expect(plan(430,{lease:{status:'running'}})).toBe('late'));
+ it('leaves early logins to the 04:30 trigger',()=>expect(plan(269)).toBe('too-early'));
+ it('runs in the window',()=>{expect(plan(270)).toBe('morning');expect(plan(299)).toBe('morning');});
+ it('goes after the market job from 05:00',()=>expect(plan(300)).toBe('late'));
+ it('waits inside the window too when the market job was started by hand',()=>expect(plan(280,{lease:{status:'running'}})).toBe('late'));
  it('gives the day up late at night',()=>expect(plan(1380)).toBe('too-late'));
 });
 describe('marketGate',()=>{
