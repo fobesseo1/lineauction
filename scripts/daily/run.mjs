@@ -256,6 +256,9 @@ try{
   // Daily region baseline (2026-11-18): per-시도 counts and complex fingerprints against yesterday;
   // only unexplained changes (fewer complexes, complexes gone, >1% changed, trades down >1% …) fail it.
   const watch=await step('region-watch','scripts/daily/region-watch.mjs',[],10*60_000);
+  // K-APT codes on the same place not yet judged in public.complex_aliases (lineestate request 20, 2026-12-02):
+  // a new group goes to the operator chat once. Only recorded, never fails the run.
+  await step('complex-twins','scripts/daily/complex-twins.mjs',[],5*60_000);
   // lineestate's 역 근처 TOP 3 table recomputed (~2 min), its caches cleared now that their tables are
   // fresh, and re-warmed (~10k complex pages) unless LINEESTATE_WARM=off. A failure is only recorded;
   // it does not fail the run.
