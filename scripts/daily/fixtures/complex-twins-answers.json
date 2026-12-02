@@ -1,0 +1,777 @@
+{
+ "note": "12-02 사람이 판정한 23묶음과 그날의 근거 (선아파트 요청 20·21). complex-twins.test.mjs가 judgeGroup으로 다시 판정해 맞춰 본다.",
+ "groups": {
+  "A10020457": {
+   "expected": {
+    "relation": "same",
+    "canonical": "A10020457"
+   },
+   "codes": [
+    {
+     "kapt_code": "A10020457",
+     "name": "세잔베르체아파트",
+     "sale_type": "분양",
+     "dongs": [],
+     "deals": 14
+    },
+    {
+     "kapt_code": "A10021120",
+     "name": "세잔베르체",
+     "sale_type": "혼합",
+     "dongs": [],
+     "deals": 0
+    }
+   ]
+  },
+  "A10021185": {
+   "expected": {
+    "relation": "same",
+    "canonical": "A10021185"
+   },
+   "codes": [
+    {
+     "kapt_code": "A10021185",
+     "name": "비콘드림힐3차아파트",
+     "sale_type": "분양",
+     "dongs": [
+      "301동"
+     ],
+     "deals": 19
+    },
+    {
+     "kapt_code": "A13973202",
+     "name": "비콘드림힐",
+     "sale_type": "분양",
+     "dongs": [
+      "301동"
+     ],
+     "deals": 0
+    }
+   ]
+  },
+  "A10021713": {
+   "expected": {
+    "relation": "same",
+    "canonical": "A10021713"
+   },
+   "codes": [
+    {
+     "kapt_code": "A10021713",
+     "name": "모드니아파트",
+     "sale_type": "분양",
+     "dongs": [],
+     "deals": 14
+    },
+    {
+     "kapt_code": "A36984101",
+     "name": "홍은모드니",
+     "sale_type": null,
+     "dongs": [],
+     "deals": 0
+    }
+   ]
+  },
+  "A10021852": {
+   "expected": {
+    "relation": "same",
+    "canonical": "A10021852"
+   },
+   "codes": [
+    {
+     "kapt_code": "A10021852",
+     "name": "대우재한신휴플러스",
+     "sale_type": "분양",
+     "dongs": [
+      "101동",
+      "102동",
+      "103동"
+     ],
+     "deals": 10
+    },
+    {
+     "kapt_code": "A40522001",
+     "name": "대우재엘에이치",
+     "sale_type": "분양",
+     "dongs": [],
+     "deals": 0
+    }
+   ]
+  },
+  "A10022464": {
+   "expected": {
+    "relation": "same",
+    "canonical": "A10022464"
+   },
+   "codes": [
+    {
+     "kapt_code": "A10022464",
+     "name": "하월곡아남아파트",
+     "sale_type": "분양",
+     "dongs": [
+      "1동",
+      "상가동"
+     ],
+     "deals": 21
+    },
+    {
+     "kapt_code": "A13613001",
+     "name": "하월곡아남",
+     "sale_type": "분양",
+     "dongs": [
+      "1동",
+      "상가동"
+     ],
+     "deals": 0
+    }
+   ]
+  },
+  "A10022480": {
+   "expected": {
+    "relation": "same",
+    "canonical": "A10022480"
+   },
+   "codes": [
+    {
+     "kapt_code": "A10022480",
+     "name": "마포트라팰리스2",
+     "sale_type": "분양",
+     "dongs": [
+      null
+     ],
+     "deals": 30
+    },
+    {
+     "kapt_code": "A12175202",
+     "name": "마포트라팰리스2차",
+     "sale_type": "분양",
+     "dongs": [
+      null
+     ],
+     "deals": 0
+    }
+   ]
+  },
+  "A10022664": {
+   "expected": {
+    "relation": "same",
+    "canonical": "A10022664"
+   },
+   "codes": [
+    {
+     "kapt_code": "A10022664",
+     "name": "금영푸르미아파트관리사무소",
+     "sale_type": "분양",
+     "dongs": [],
+     "deals": 12
+    },
+    {
+     "kapt_code": "A50331012",
+     "name": "금영푸르미",
+     "sale_type": null,
+     "dongs": [],
+     "deals": 0
+    }
+   ]
+  },
+  "A10024581": {
+   "expected": {
+    "relation": "same",
+    "canonical": "A10024581"
+   },
+   "codes": [
+    {
+     "kapt_code": "A10024581",
+     "name": "DMC문영퀸즈파크",
+     "sale_type": "분양",
+     "dongs": [
+      "101동"
+     ],
+     "deals": 11
+    },
+    {
+     "kapt_code": "A12275801",
+     "name": "증산로13길44-5",
+     "sale_type": null,
+     "dongs": [],
+     "deals": 0
+    }
+   ]
+  },
+  "A10025915": {
+   "expected": {
+    "relation": "same",
+    "canonical": "A10025915"
+   },
+   "codes": [
+    {
+     "kapt_code": "A10025915",
+     "name": "목동동구햇살아파트",
+     "sale_type": "분양",
+     "dongs": [
+      "101동"
+     ],
+     "deals": 12
+    },
+    {
+     "kapt_code": "A10028007",
+     "name": "동구햇살",
+     "sale_type": "분양",
+     "dongs": [
+      "101동"
+     ],
+     "deals": 0
+    }
+   ]
+  },
+  "A23570501": {
+   "expected": {
+    "relation": "same",
+    "canonical": "A23570501"
+   },
+   "codes": [
+    {
+     "kapt_code": "A23570501",
+     "name": "브라이튼1차아파트",
+     "sale_type": "분양",
+     "dongs": [],
+     "deals": 44
+    },
+    {
+     "kapt_code": "A23570502",
+     "name": "브라이튼2차아파트",
+     "sale_type": "분양",
+     "dongs": [],
+     "deals": 0
+    }
+   ]
+  },
+  "A30212102": {
+   "expected": {
+    "relation": "same",
+    "canonical": "A30212102"
+   },
+   "codes": [
+    {
+     "kapt_code": "A30212102",
+     "name": "한마루삼성",
+     "sale_type": "분양",
+     "dongs": [],
+     "deals": 300
+    },
+    {
+     "kapt_code": "A30277303",
+     "name": "한마루럭키아파트",
+     "sale_type": "분양",
+     "dongs": [],
+     "deals": 0
+    }
+   ]
+  },
+  "A32380803": {
+   "expected": {
+    "relation": "distinct",
+    "canonical": null
+   },
+   "codes": [
+    {
+     "kapt_code": "A32380803",
+     "name": "부여쌍북주공1단지",
+     "sale_type": "분양",
+     "dongs": [],
+     "deals": 85
+    },
+    {
+     "kapt_code": "A32380807",
+     "name": "부여쌍북주공2단지",
+     "sale_type": "임대",
+     "dongs": [],
+     "deals": 1
+    }
+   ]
+  },
+  "A40370702": {
+   "expected": {
+    "relation": "distinct",
+    "canonical": null
+   },
+   "codes": [
+    {
+     "kapt_code": "A40370702",
+     "name": "갈산 동아 아파트",
+     "sale_type": "분양",
+     "dongs": [
+      "1동",
+      "2동"
+     ],
+     "deals": 74
+    },
+    {
+     "kapt_code": "A40371003",
+     "name": "갈산 팬더 아파트",
+     "sale_type": "분양",
+     "dongs": [
+      "제1동",
+      "제2동"
+     ],
+     "deals": 31
+    },
+    {
+     "kapt_code": "A40376904",
+     "name": "갈산 한국 아파트",
+     "sale_type": "분양",
+     "dongs": [
+      "제101동",
+      "제102동"
+     ],
+     "deals": 22
+    }
+   ]
+  },
+  "A40609002": {
+   "expected": {
+    "relation": "distinct",
+    "canonical": null
+   },
+   "codes": [
+    {
+     "kapt_code": "A40609002",
+     "name": "선학대진",
+     "sale_type": "분양",
+     "dongs": [
+      "5동",
+      "6동",
+      "7동",
+      "8동",
+      "9동"
+     ],
+     "deals": 82
+    },
+    {
+     "kapt_code": "A40670603",
+     "name": "선학정광",
+     "sale_type": "분양",
+     "dongs": [
+      "10동",
+      "11동",
+      "12동",
+      "13동"
+     ],
+     "deals": 11
+    },
+    {
+     "kapt_code": "A40670604",
+     "name": "선학태산",
+     "sale_type": "분양",
+     "dongs": [
+      "1동",
+      "2동",
+      "3동",
+      "4동"
+     ],
+     "deals": 18
+    }
+   ]
+  },
+  "A40680605": {
+   "expected": {
+    "relation": "distinct",
+    "canonical": null
+   },
+   "codes": [
+    {
+     "kapt_code": "A40680605",
+     "name": "선학대동",
+     "sale_type": "분양",
+     "dongs": [
+      "201동",
+      "202동",
+      "203동"
+     ],
+     "deals": 60
+    },
+    {
+     "kapt_code": "A40680606",
+     "name": "선학아주",
+     "sale_type": "분양",
+     "dongs": [
+      "101동",
+      "102동",
+      "103동"
+     ],
+     "deals": 46
+    }
+   ]
+  },
+  "A40681703": {
+   "expected": {
+    "relation": "distinct",
+    "canonical": null
+   },
+   "codes": [
+    {
+     "kapt_code": "A40681703",
+     "name": "연수승기마을",
+     "sale_type": "분양",
+     "dongs": [
+      "107동",
+      "108동",
+      "109동",
+      "110동",
+      "111동",
+      "112동"
+     ],
+     "deals": 182
+    },
+    {
+     "kapt_code": "A40681704",
+     "name": "연수1차시영임",
+     "sale_type": "임대",
+     "dongs": [
+      "101동",
+      "102동",
+      "103동",
+      "104동",
+      "105동",
+      "106동",
+      "113동",
+      "114동",
+      "115동",
+      "116동",
+      "117동",
+      "209동",
+      "501동"
+     ],
+     "deals": 550
+    }
+   ]
+  },
+  "A41282603": {
+   "expected": {
+    "relation": "distinct",
+    "canonical": null
+   },
+   "codes": [
+    {
+     "kapt_code": "A41282603",
+     "name": "화정달빛마을2단지라이프",
+     "sale_type": "분양",
+     "dongs": [
+      "201동",
+      "202동",
+      "203동",
+      "204동",
+      "205동",
+      "206동",
+      "207동",
+      "208동",
+      "209동",
+      "210동",
+      "211동",
+      "212동",
+      "213동",
+      "214동",
+      "215동",
+      "216동",
+      "217동",
+      "218동",
+      "219동",
+      "220동",
+      "221동",
+      "222동",
+      "상가동",
+      "상가동"
+     ],
+     "deals": 323
+    },
+    {
+     "kapt_code": "A41282604",
+     "name": "화정달빛마을2단지부영",
+     "sale_type": "분양",
+     "dongs": [
+      "201동",
+      "202동",
+      "203동",
+      "204동",
+      "205동",
+      "206동",
+      "207동",
+      "208동",
+      "209동",
+      "210동",
+      "211동",
+      "212동",
+      "213동",
+      "214동",
+      "215동",
+      "216동",
+      "217동",
+      "218동",
+      "219동",
+      "220동",
+      "221동",
+      "222동",
+      "상가동",
+      "상가동"
+     ],
+     "deals": 386
+    }
+   ]
+  },
+  "A42081305": {
+   "expected": {
+    "relation": "distinct",
+    "canonical": null
+   },
+   "codes": [
+    {
+     "kapt_code": "A42081305",
+     "name": "반달마을선경아파트",
+     "sale_type": "분양",
+     "dongs": [
+      "1801동",
+      "1802동",
+      "1803동",
+      "1804동",
+      "1805동",
+      "1806동",
+      "1807동",
+      "1808동",
+      "1809동",
+      "1810동",
+      "1811동",
+      "1812동",
+      "1813동",
+      "1814동",
+      "1815동",
+      "1816동",
+      "1817동",
+      "1818동",
+      "1819동",
+      "1820동",
+      "1821동",
+      "1822동",
+      "1823동"
+     ],
+     "deals": 301
+    },
+    {
+     "kapt_code": "A42081306",
+     "name": "반달마을동아아파트",
+     "sale_type": "분양",
+     "dongs": [
+      "1801동",
+      "1802동",
+      "1803동",
+      "1804동",
+      "1805동",
+      "1806동",
+      "1807동",
+      "1808동",
+      "1809동",
+      "1810동",
+      "1811동",
+      "1812동",
+      "1813동",
+      "1814동",
+      "1815동",
+      "1816동",
+      "1817동",
+      "1818동",
+      "1819동",
+      "1820동",
+      "1821동",
+      "1822동",
+      "1823동"
+     ],
+     "deals": 298
+    }
+   ]
+  },
+  "A42085205": {
+   "expected": {
+    "relation": "distinct",
+    "canonical": null
+   },
+   "codes": [
+    {
+     "kapt_code": "A42085205",
+     "name": "중동포도마을삼보",
+     "sale_type": "분양",
+     "dongs": [
+      "807동",
+      "808동",
+      "809동",
+      "810동",
+      "811동",
+      "812동",
+      "813동",
+      "814동",
+      "815동",
+      "816동",
+      "817동",
+      "818동",
+      "819동",
+      "820동",
+      "821동",
+      "822동",
+      "823동",
+      "824동",
+      "825동",
+      "826동",
+      "827동",
+      "828동",
+      "829동",
+      "830동"
+     ],
+     "deals": 160
+    },
+    {
+     "kapt_code": "A42085206",
+     "name": "중동포도마을영남",
+     "sale_type": "분양",
+     "dongs": [
+      "807동",
+      "808동",
+      "809동",
+      "810동",
+      "811동",
+      "812동",
+      "813동",
+      "814동",
+      "815동",
+      "816동",
+      "817동",
+      "818동",
+      "819동",
+      "820동",
+      "821동",
+      "822동",
+      "823동",
+      "824동",
+      "825동",
+      "826동",
+      "827동",
+      "828동",
+      "829동",
+      "830동"
+     ],
+     "deals": 187
+    }
+   ]
+  },
+  "A44347004": {
+   "expected": {
+    "relation": "distinct",
+    "canonical": null
+   },
+   "codes": [
+    {
+     "kapt_code": "A44347004",
+     "name": "영통청명마을대우",
+     "sale_type": "분양",
+     "dongs": [
+      "301동",
+      "302동",
+      "303동",
+      "304동",
+      "305동",
+      "306동"
+     ],
+     "deals": 129
+    },
+    {
+     "kapt_code": "A44347005",
+     "name": "영통동신아파트",
+     "sale_type": "분양",
+     "dongs": [
+      "311동",
+      "312동",
+      "313동",
+      "314동",
+      "315동",
+      "316동"
+     ],
+     "deals": 46
+    }
+   ]
+  },
+  "A48002019": {
+   "expected": {
+    "relation": "distinct",
+    "canonical": null
+   },
+   "codes": [
+    {
+     "kapt_code": "A48002019",
+     "name": "호원우남1차",
+     "sale_type": "분양",
+     "dongs": [
+      "101동",
+      "102동",
+      "103동",
+      "104동",
+      "상가동"
+     ],
+     "deals": 68
+    },
+    {
+     "kapt_code": "A48002037",
+     "name": "호원우남2차",
+     "sale_type": "분양",
+     "dongs": [
+      "101동",
+      "102동",
+      "103동",
+      "104동",
+      "상가동"
+     ],
+     "deals": 18
+    }
+   ]
+  },
+  "A50280401": {
+   "expected": {
+    "relation": "distinct",
+    "canonical": null
+   },
+   "codes": [
+    {
+     "kapt_code": "A50280401",
+     "name": "명지아파트",
+     "sale_type": "분양",
+     "dongs": [],
+     "deals": 6
+    },
+    {
+     "kapt_code": "A50280402",
+     "name": "금호일신아파트",
+     "sale_type": "분양",
+     "dongs": [],
+     "deals": 9
+    }
+   ]
+  },
+  "A56082108": {
+   "expected": {
+    "relation": "same",
+    "canonical": "A56082108"
+   },
+   "codes": [
+    {
+     "kapt_code": "A56082108",
+     "name": "서신동아아파트",
+     "sale_type": "분양",
+     "dongs": [],
+     "deals": 146
+    },
+    {
+     "kapt_code": "A56082109",
+     "name": "서신현대",
+     "sale_type": "분양",
+     "dongs": [],
+     "deals": 0
+    }
+   ]
+  }
+ }
+}

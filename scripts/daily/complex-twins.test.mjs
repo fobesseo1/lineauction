@@ -22,3 +22,20 @@ test('message names the new codes',()=>{
  assert.match(m,/새 묶음 1개/);
  assert.match(m,/하월곡아남아파트 A1 \/ 하월곡&lt;아남&gt; A2 \(새\)/);
 });
+
+// The 23 groups judged by hand on 2026-12-02 (lineestate request 20) with that day's evidence: the rules
+// must give every one the same answer (lineestate request 21).
+import {readFileSync} from 'node:fs';
+import {judgeGroup} from './complex-twins.mjs';
+test('the rules reproduce all 23 hand-judged groups',()=>{
+ const {groups}=JSON.parse(readFileSync(new URL('./fixtures/complex-twins-answers.json',import.meta.url),'utf8'));
+ const wrong=Object.entries(groups).filter(([,g])=>{const j=judgeGroup(g.codes);return !j||j.relation!==g.expected.relation||(j.relation==='same'&&j.canonical!==g.expected.canonical);}).map(([k])=>k);
+ assert.equal(Object.keys(groups).length,23);
+ assert.deepEqual(wrong,[]);
+});
+
+test('a group no rule settles stays unjudged',()=>{
+ assert.equal(judgeGroup([{kapt_code:'A1',sale_type:'분양',dongs:[],deals:0},{kapt_code:'A2',sale_type:'분양',dongs:[],deals:0}]),null);
+ assert.equal(judgeGroup([{kapt_code:'A1',sale_type:'분양',dongs:['101동'],deals:5},{kapt_code:'A2',sale_type:'분양',dongs:['101동'],deals:0}]).canonical,'A1');
+ assert.equal(judgeGroup([{kapt_code:'A1',sale_type:'분양',dongs:['제1동'],deals:5},{kapt_code:'A2',sale_type:'분양',dongs:['1동','상가동'],deals:0}]).relation,'same');
+});
