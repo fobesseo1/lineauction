@@ -263,6 +263,12 @@ try{
   // fresh, and re-warmed (~10k complex pages) unless LINEESTATE_WARM=off. A failure is only recorded;
   // it does not fail the run.
   const revalidateStep=await step('revalidate','scripts/revalidate-lineestate.mjs',[],85*60_000);
+  // lineestate's 단지 페이지 '이런 곳은 어때요?' table (~21 min, lineestate request 2026-12-03). Runs even when
+  // earlier steps failed (yesterday's data is better than none), except when the complexes, the trade upload
+  // or the region baseline failed: the tables may be empty or half-filled. Only recorded, never fails the run.
+  const discoverSkip=[['complex',complex],['publish',publish],['region-watch',watch]].filter(([,s])=>s.code!==0).map(([n])=>n);
+  const discoverStep=discoverSkip.length?{code:0,result:`건너뜀: ${discoverSkip.join('·')} 실패`}
+   :await step('complex-discover','scripts/discover-lineestate.mjs',[],50*60_000);
   // New discounts can make properties match saved 할인율 conditions.
   await step('alerts','scripts/alerts/send.mjs',[],15*60_000);
   // Changed lineestate pages (properties, complexes, market places, today's changed 역 pages) to
@@ -271,7 +277,7 @@ try{
   const last=s=>String(s.result??'').slice(0,160);
   run.summary={complex:last(complex),trades:last(trades),publish:last(publish),years:last(years),official:last(official),parcels:last(parcels),analyze:last(analyze),geo:last(geo),stats:last(statsStep)};
   run.status=[complex,trades,publish,health,years,official,parcels,analyze,geo,statsStep,watch].every(s=>s.code===0)?'completed':'failed';
-  const message=[`단지: ${last(complex)}`,`실거래: ${last(trades)}`,`요약 업로드: ${last(publish)}`,`지역 점검: ${health.code===0?'정상':`확인 필요 (${last(health)})`}`,`준공연도: ${last(years)}`,`공시가격: ${last(official)}`,`필지 정보: ${last(parcels)}`,`할인율: ${last(analyze)}`,`좌표: ${last(geo)}`,`통계: ${last(statsStep)}`,`기준값 비교: ${watch.code===0?'어제와 같음(설명되는 변화만)':`확인 필요 (${last(watch)})`}`,`역 근처 TOP 3: ${String(revalidateStep.result?.near??revalidateStep.result??'').slice(0,240)}`,`관리자 숫자: ${String(revalidateStep.result?.admin??'결과 없음').slice(0,160)}`].join('\n');
+  const message=[`단지: ${last(complex)}`,`실거래: ${last(trades)}`,`요약 업로드: ${last(publish)}`,`지역 점검: ${health.code===0?'정상':`확인 필요 (${last(health)})`}`,`준공연도: ${last(years)}`,`공시가격: ${last(official)}`,`필지 정보: ${last(parcels)}`,`할인율: ${last(analyze)}`,`좌표: ${last(geo)}`,`통계: ${last(statsStep)}`,`기준값 비교: ${watch.code===0?'어제와 같음(설명되는 변화만)':`확인 필요 (${last(watch)})`}`,`역 근처 TOP 3: ${String(revalidateStep.result?.near??revalidateStep.result??'').slice(0,240)}`,`관리자 숫자: ${String(revalidateStep.result?.admin??'결과 없음').slice(0,160)}`,`단지 추천 칸: ${String(discoverStep.result?.discover??discoverStep.result??'결과 없음').slice(0,200)}`].join('\n');
   await notify(run.status==='completed'?`${label} 완료`:`${label} 일부 실패`,message);
  }else{
   if(await readFile('data/court/standalone/STOP').then(()=>true,()=>false)){

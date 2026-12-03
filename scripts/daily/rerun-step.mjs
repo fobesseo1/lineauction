@@ -21,7 +21,7 @@ export const STEPS={
   'loan-rates':['scripts/finance/kfb-rates.mjs',[]],'loan-products':['scripts/finance/finlife-products.mjs',[]],
   stats:['scripts/refresh-stats.mjs',[]],'region-pyeong-price':['scripts/refresh-region-pyeong-price.mjs',[]],
   'complex-briefs':['scripts/refresh-complex-briefs.mjs',[]],recommend:['scripts/refresh-recommend.mjs',[]],
-  'region-watch':['scripts/daily/region-watch.mjs',[]],'complex-twins':['scripts/daily/complex-twins.mjs',[]],revalidate:['scripts/revalidate-lineestate.mjs',[]],
+  'region-watch':['scripts/daily/region-watch.mjs',[]],'complex-twins':['scripts/daily/complex-twins.mjs',[]],revalidate:['scripts/revalidate-lineestate.mjs',[]],'complex-discover':['scripts/discover-lineestate.mjs',[]],
   alerts:['scripts/alerts/send.mjs',[]],indexnow:['scripts/indexnow.mjs',['--near']],
  },
  onbid:{
