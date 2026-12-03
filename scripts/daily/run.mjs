@@ -137,6 +137,14 @@ async function courtStateGuard(){
  await step('court-state-rebuild','scripts/court/rebuild-state.mjs',['--write'],60*60_000);
  await notify(`${label} 기록 파일 복구`,'법원 기록 파일이 깨져 있어 저장된 수집 기록으로 다시 만들었습니다.');
 }
+// A step left out on purpose (a rule, not an error) is still written to the run's steps — and so to
+// factory_job_leases — as skipped with its reason, so a missing step never looks like a step that is gone
+// (2026-12-04: complex-discover was skipped by the region-watch rule and showed nowhere).
+function skipStep(name,reason){
+ const entry={name,code:0,seconds:0,timedOut:false,result:`건너뜀: ${reason}`,skipped:true};
+ run.steps.push(entry);void writeFile(`${root}/current.json`,JSON.stringify(run,null,2));
+ return entry;
+}
 function step(name,script,args,timeoutMs){
  if(lease.state.lost)throw Error('LEASE_LOST: 다른 컴퓨터가 이 작업을 이어받음');
  if(stale&&DANGER.has(name)){
@@ -180,7 +188,7 @@ try{
   const list=await step('onbid-list','scripts/onbid/collect.mjs',['--refresh'],3*3600_000);
   // Only a completed list pass may mark missing listings (needs-recheck, then closed on day two).
   const listed=(await readJson('data/onbid/progress.json',{})).status==='list_completed';
-  const lifecycle=listed?await step('onbid-lifecycle','scripts/onbid/lifecycle-sync.mjs',[],10*60_000):null;
+  const lifecycle=listed?await step('onbid-lifecycle','scripts/onbid/lifecycle-sync.mjs',[],10*60_000):(skipStep('onbid-lifecycle','목록을 끝까지 받지 못함'),null);
   const detail=await step('onbid-detail','scripts/onbid/detail.mjs',[],4*3600_000);
   await step('refresh-current','scripts/refresh-current.mjs',[],10*60_000);
   // PNU and map point for new listings that came without them (address search; cached).
@@ -267,7 +275,7 @@ try{
   // earlier steps failed (yesterday's data is better than none), except when the complexes, the trade upload
   // or the region baseline failed: the tables may be empty or half-filled. Only recorded, never fails the run.
   const discoverSkip=[['complex',complex],['publish',publish],['region-watch',watch]].filter(([,s])=>s.code!==0).map(([n])=>n);
-  const discoverStep=discoverSkip.length?{code:0,result:`건너뜀: ${discoverSkip.join('·')} 실패`}
+  const discoverStep=discoverSkip.length?skipStep('complex-discover',`${discoverSkip.join('·')} 실패`)
    :await step('complex-discover','scripts/discover-lineestate.mjs',[],50*60_000);
   // New discounts can make properties match saved 할인율 conditions.
   await step('alerts','scripts/alerts/send.mjs',[],15*60_000);
@@ -295,7 +303,7 @@ try{
    // hidden-apartments.mjs can register apartments the court filed under another use.
    const fullPass=process.env.COURT_FULL_PASS==='1'||new Date(`${day}T12:00:00Z`).getUTCDay()===6;
    const list=await step('court-list','scripts/court/standalone.mjs',['--limit=100000','--repair-pass',`--uses=${fullPass?'all':'apartment'}`],6*3600_000);
-   const hidden=fullPass&&list.code===0?await step('court-hidden-apartments','scripts/court/hidden-apartments.mjs',[],15*60_000):null;
+   const hidden=!fullPass?null:list.code===0?await step('court-hidden-apartments','scripts/court/hidden-apartments.mjs',[],15*60_000):(skipStep('court-hidden-apartments','court-list 실패'),null);
    // Results (매각/유찰) for items whose sale date passed in the last 7 days, before the DB sync.
    await step('court-past-results','scripts/court/past-results.mjs',[],90*60_000);
    const pipeline=await step('court-pipeline','scripts/court/pipeline-bulk.mjs',['--months=24'],3*3600_000);
