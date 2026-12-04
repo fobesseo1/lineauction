@@ -6,16 +6,17 @@
 <meta name="robots" content="noindex">
 <title>선경매 · LINE AUCTION</title>
 <script>
-// The site moved to Vercel. Map old hash routes (#/properties/ID) to the new paths.
+// The site moved to lineestate.co.kr. Old hash routes: #/properties/ID keeps its path; everything else
+// (#/dashboard, #/test, unknown) goes to the home page, since the new site has no /dashboard or /test.
 (function () {
-  var base = "https://lineauction.vercel.app";
-  var route = location.hash.indexOf("#/") === 0 ? location.hash.slice(1).split("?")[0] : "/dashboard";
-  if (!/^\/(dashboard|properties(\/[a-f0-9-]{36})?|test)$/.test(route)) route = "/dashboard";
+  var base = "https://lineestate.co.kr";
+  var route = location.hash.indexOf("#/") === 0 ? location.hash.slice(1).split("?")[0] : "/";
+  if (!/^\/properties\/[a-f0-9-]{36}$/.test(route)) route = "/";
   location.replace(base + route);
 })();
 </script>
 </head>
 <body style="font-family:sans-serif;padding:24px">
-<p>선경매 사이트 주소가 바뀌었습니다. <a href="https://lineauction.vercel.app/dashboard">새 주소로 이동</a></p>
+<p>선경매 사이트 주소가 바뀌었습니다. <a href="https://lineestate.co.kr/">새 주소로 이동</a></p>
 </body>
 </html>

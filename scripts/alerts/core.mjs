@@ -1,7 +1,7 @@
 // Pure rules for member alerts (lineestate app.alert_rules / app.watchlist → Telegram).
 // send.mjs gathers the rows and state; everything here is testable without the network.
 import {isApartmentUse} from '../property-section.mjs';
-export const SITE=process.env.SITE_URL||'https://lineestate.vercel.app';
+export const SITE=process.env.SITE_URL||'https://lineestate.co.kr';
 export const MAX_ITEMS=10;
 
 // Discounts only count when the screen would show them with confidence: not 참고 시세 (stage 2),
