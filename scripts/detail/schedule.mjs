@@ -33,6 +33,8 @@ const alive=pid=>{try{process.kill(pid,0);return true;}catch(e){return e.code===
 // A half-written lock reads as not locked here; the lease says the same thing a moment later.
 const marketLocked=async()=>{let l=null;try{l=await readJson('data/daily/running.lock',null);}catch{}return l?.job==='market'&&alive(l.pid);};
 
+// data/daily/PAUSE (the factory's pause, 2026-12-06) also stops this morning collection; --any-time still runs.
+if(!anyTime&&await import('node:fs/promises').then(f=>f.access('data/daily/PAUSE')).then(()=>true,()=>false)){say('PAUSED data/daily/PAUSE');process.exit(0);}
 const plan=anyTime?'any-time':schedulePlan({minutes:minutes(),day,ranDay:(await readJson(markerPath,null))?.day,lease:await readLease()});
 say(`PLAN ${plan}`);
 if(['ran-today','too-early','too-late'].includes(plan))process.exit(0);
