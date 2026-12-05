@@ -16,7 +16,10 @@ const day=d=>new Date(now.getTime()+9*3600e3-d*86400e3).toISOString().slice(0,10
 
 // Apartments only (2026-11-18, lineestate docs/apartment-only-plan.md): apartment buildings and buildings linked
 // to a K-APT complex. 오피스텔·빌라 signals are no longer made (this table is rebuilt daily from these places).
-const places=(await pages(()=>supa.from('market_places').select('id,kind,kapt_code').order('id'))).filter(p=>p.kind==='apt'||p.kapt_code);
+const places=(await pages(()=>supa.from('market_places').select('id,kind,name,sido,sigungu,umd,jibun,kapt_code,build_year').order('id'))).filter(p=>p.kind==='apt'||p.kapt_code);
+// The building's own columns are stored with each signal (2026-12-05, lineestate request): the signals page sorted
+// by score through a market_places join read ~18,000 pages for 5 rows.
+const placeCols=p=>({kind:p.kind,name:p.name,sido:p.sido,sigungu:p.sigungu,umd:p.umd,jibun:p.jibun,kapt_code:p.kapt_code,build_year:p.build_year});
 const known=new Set(places.map(p=>p.id));
 const approved=new Map((await pages(()=>supa.from('complexes').select('kapt_code,approved_on').not('approved_on','is',null).order('kapt_code'))).map(c=>[c.kapt_code,c.approved_on]));
 
@@ -48,10 +51,10 @@ for(const p of places){
  const s=score([auctionSignal(auctions.get(p.id)??[],now,freshAfter),moveInSignal(p.kapt_code?approved.get(p.kapt_code):null,now),c?surgeSignal(c.recent,c.before):null]);
  if(!s.signals.length)continue;
  for(const x of s.signals)types[x.type]=(types[x.type]??0)+1;
- rows.push({place_id:p.id,score:s.score,signals:s.signals,refreshed_at});
+ rows.push({place_id:p.id,score:s.score,signals:s.signals,refreshed_at,...placeCols(p)});
 }
 // sale_signals (with reasons) is broker-only; sale_signal_summary (score and names) is public.
-const summary=rows.map(r=>({place_id:r.place_id,score:r.score,types:r.signals.map(s=>s.type),labels:r.signals.map(s=>s.label),refreshed_at}));
+const summary=rows.map(r=>({place_id:r.place_id,score:r.score,types:r.signals.map(s=>s.type),labels:r.signals.map(s=>s.label),refreshed_at,...placeCols(r)}));
 // Daily snapshot for checking later whether signalled buildings came to market.
 const today=new Date(now.getTime()+9*3600e3).toISOString().slice(0,10);
 const history=summary.map(r=>({day:today,place_id:r.place_id,score:r.score,types:r.types}));

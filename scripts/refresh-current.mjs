@@ -21,4 +21,8 @@ if(latest[0]){
 }
 const {data,error}=await db.rpc('refresh_current_rounds');
 if(error){console.error(error.message);process.exit(1);}
-console.log(JSON.stringify({changed:data}));
+// public.auction_results is a table since 2026-12-05 (it was a view that unpacked lifecycle evidence on every read):
+// refill it from the same SQL after each pass. It refuses a drop of more than 10% (p_force).
+const {data:results,error:resultsError}=await db.rpc('refresh_auction_results');
+if(resultsError){console.error(`auction_results: ${resultsError.message}`);console.log(JSON.stringify({changed:data,auctionResults:`실패: ${resultsError.message}`}));process.exit(1);}
+console.log(JSON.stringify({changed:data,auctionResults:results}));
