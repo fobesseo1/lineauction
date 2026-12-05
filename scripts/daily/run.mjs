@@ -329,6 +329,14 @@ try{
  }
 }catch(error){run.status='failed';run.error=error.message;await notify(`${label} 실패`,error.message);}
 finally{
+ // 4b. 아침 확인 (lineestate request 2026-12-05): after the day's last job (court Mon–Sat, Onbid on Sunday when court
+ //     does not run), read the real site once. The summary line goes to the operator chat every day; exit 1 is
+ //     '사이트 이상'. Recorded as a step but never changes this job's status.
+ if((job==='court'||(job==='onbid'&&!runsOn('court')))&&!process.env.FACTORY_DAY&&!lease.state.lost){
+  const check=await step('morning-check','scripts/morning-check-lineestate.mjs',[],15*60_000).catch(e=>({code:1,result:e.message}));
+  const line=String(check.result?.check??check.result??'결과 없음').slice(0,200).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  await notifyOperator(check.code===0?`🩺 ${line}`:`<b>⚠️ 사이트 이상 (아침 확인)</b>\n${line}`).catch(e=>console.error('morning-check notice failed',e.message));
+ }
  // 5. Upload this PC's state (unless it was stale or the job was taken over), then close the lease.
  //    A stale run ends as failed so another PC with the latest state can redo it.
  if(stale&&run.status==='completed'){run.status='failed';run.error=stale;}

@@ -25,12 +25,12 @@ export const STEPS={
   alerts:['scripts/alerts/send.mjs',[]],indexnow:['scripts/indexnow.mjs',['--near']],
  },
  onbid:{
-  'onbid-lifecycle':['scripts/onbid/lifecycle-sync.mjs',[]],'refresh-current':['scripts/refresh-current.mjs',[]],'fill-pnu':['scripts/geo/fill-pnu.mjs',[]],
+  'onbid-lifecycle':['scripts/onbid/lifecycle-sync.mjs',[]],'morning-check':['scripts/morning-check-lineestate.mjs',[]],'refresh-current':['scripts/refresh-current.mjs',[]],'fill-pnu':['scripts/geo/fill-pnu.mjs',[]],
   alerts:['scripts/alerts/send.mjs',[]],indexnow:['scripts/indexnow.mjs',[]],
  },
  court:{
   'court-past-results':['scripts/court/past-results.mjs',[]],'court-pipeline':['scripts/court/pipeline-bulk.mjs',['--months=24']],
-  'refresh-current':['scripts/refresh-current.mjs',[]],'fill-pnu':['scripts/geo/fill-pnu.mjs',[]],
+  'refresh-current':['scripts/refresh-current.mjs',[]],'fill-pnu':['scripts/geo/fill-pnu.mjs',[]],'morning-check':['scripts/morning-check-lineestate.mjs',[]],
   alerts:['scripts/alerts/send.mjs',[]],indexnow:['scripts/indexnow.mjs',[]],
  },
 };
