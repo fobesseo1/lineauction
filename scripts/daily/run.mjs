@@ -43,7 +43,10 @@ if(trigger==='schedule'&&(!runsOn(job)||beforeSchedule(job)))process.exit(0);
 if(trigger==='chain'&&!runsOn(job))process.exit(0);
 // data/daily/PAUSE stops every scheduled and chained start (market, Onbid, court) until the file is deleted; a manual
 // start still runs. Added 2026-12-06 so lineestate could test DB changes without the night collection writing.
-if(trigger!=='manual'&&await readFile(`${root}/PAUSE`).then(()=>true,()=>false)){
+// data/daily/PAUSE-<job>-<day> (e.g. PAUSE-onbid-2026-12-06) stops only that job on that day, so it cannot hold
+// the next day's run by being forgotten.
+const paused=async name=>readFile(`${root}/${name}`).then(()=>true,()=>false);
+if(trigger!=='manual'&&(await paused('PAUSE')||await paused(`PAUSE-${job}-${day}`))){
  if(!(await history()).some(r=>r.job===job&&r.day===day&&r.reason==='paused'))await record({job,trigger,day,status:'skipped',reason:'paused',at:new Date().toISOString()});
  process.exit(0);
 }
