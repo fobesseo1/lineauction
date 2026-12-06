@@ -267,11 +267,6 @@ try{
   await step('complex-briefs','scripts/refresh-complex-briefs.mjs',[],10*60_000);
   // lineestate's recommendation table (app.recommend_base, ~10 s) reads the summaries, complexes and commutes above.
   await step('recommend','scripts/refresh-recommend.mjs',[],10*60_000);
-  // lineestate's 단지 화면 자료 미리 정리 (app.refresh_complex_page_base, ~1.5 min, lineestate request 2026-12-06):
-  // after the recommend tables (cleanup included), before revalidate. Only recorded, never fails the run.
-  // Off until lineestate says the function is in the DB and filled once: then set COMPLEX_PAGE_BASE to true.
-  const COMPLEX_PAGE_BASE=false;
-  if(COMPLEX_PAGE_BASE)await step('complex-page-base','scripts/refresh-complex-page-base.mjs',[],6*60_000);
   // Daily region baseline (2026-11-18): per-시도 counts and complex fingerprints against yesterday;
   // only unexplained changes (fewer complexes, complexes gone, >1% changed, trades down >1% …) fail it.
   const watch=await step('region-watch','scripts/daily/region-watch.mjs',[],10*60_000);
